@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Novalba Studio – Publisher</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    main { max-width: 860px; }
+    h1 { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .badge { font: 600 .78rem/1 system-ui, sans-serif; letter-spacing: .02em; padding: 6px 10px; border-radius: 99px;
+             background: #fff4d6; color: #7a5600; border: 1px solid #e8c478; }
+    .langue { margin-left: auto; font: 600 .85rem system-ui, sans-serif; }
+    .langue button { border: 1px solid #d9d3c4; background: #fff; padding: 5px 10px; cursor: pointer; border-radius: 6px; }
+    .langue button[aria-pressed="true"] { background: #1f1f24; color: #fff; border-color: #1f1f24; }
+    section.carte { border: 1px solid #e4e0d6; border-radius: 14px; padding: 18px 22px 20px; margin: 18px 0;
+                    background: #fff; }
+    section.carte[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+    .carte h2 { margin: 0 0 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    code.scope { font: 600 .8rem ui-monospace, Consolas, monospace; background: #1f1f24; color: #e8c478;
+                 padding: 4px 9px; border-radius: 6px; }
+    .ui, button, select, textarea, input, label, .petit { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .petit { font-size: .88rem; color: var(--discret); }
+    button.action { font-size: 1rem; font-weight: 600; padding: 11px 18px; border-radius: 9px; border: 0; cursor: pointer;
+                    background: #1f1f24; color: #fff; }
+    button.action:disabled { background: #b9b6ad; cursor: not-allowed; }
+    button.tiktok { background: #000; }
+    button.lien { background: none; border: 0; color: #8a6410; text-decoration: underline; cursor: pointer; padding: 0;
+                  font-size: .9rem; }
+    .compte { display: flex; align-items: center; gap: 14px; }
+    .compte img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid #e8c478; }
+    .compte .nom { font: 700 1.15rem system-ui, sans-serif; }
+    .grille { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: start; }
+    video { width: 220px; aspect-ratio: 9/16; background: #101426; border-radius: 10px; }
+    select, textarea { width: 100%; font-size: .98rem; padding: 9px 10px; border: 1px solid #cfc9ba; border-radius: 8px;
+                       background: #fff; }
+    textarea { min-height: 120px; resize: vertical; }
+    fieldset { border: 1px solid #e4e0d6; border-radius: 10px; padding: 10px 14px 12px; margin: 14px 0 0; }
+    legend { font: 700 .95rem system-ui, sans-serif; padding: 0 6px; }
+    .choix { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 4px; }
+    .choix label, .option label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+    .option { margin: 8px 0; }
+    .option .petit { margin: 2px 0 0 26px; }
+    .interrupteur { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .avertissement { background: #fff4d6; border: 1px solid #e8c478; border-radius: 8px; padding: 8px 12px;
+                     font: .92rem system-ui, sans-serif; margin-top: 8px; }
+    .erreur { color: #a3261b; font: 600 .95rem system-ui, sans-serif; }
+    .consentement { font: .95rem system-ui, sans-serif; margin: 16px 0 10px; }
+    .statut { font: .98rem system-ui, sans-serif; margin-top: 12px; }
+    .statut li { margin: 3px 0; }
+    .ok { color: #1d6b35; font-weight: 700; }
+    [hidden] { display: none !important; }
+    @media (max-width: 640px) { .grille { grid-template-columns: 1fr; } video { width: 100%; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1><span data-t="titre">Novalba Studio – Publisher</span>
+    <span class="badge" id="mode" data-t="badge_sandbox">Sandbox · privé uniquement</span>
+    <span class="langue"><button type="button" data-langue="fr" aria-pressed="true">FR</button>
+      <button type="button" data-langue="en" aria-pressed="false">EN</button></span></h1>
+  <p class="petit" data-t="intro">Outil interne de Novalba Studio : les vidéos préparées par le studio sont envoyées vers
+    le compte TikTok de l'artiste, uniquement après un clic du titulaire du compte.</p>
+
+  <p class="erreur" id="pont-absent" hidden data-t="pont_absent">Le Publisher local n'est pas lancé sur le PC du studio
+    (lancer_publisher_tiktok.bat). Le secret de l'application et les jetons restent sur ce PC, jamais sur ce site.</p>
+
+  <!-- 1. user.info.basic -->
+  <section class="carte" id="s-compte">
+    <h2><span data-t="h_compte">1. Compte TikTok</span> <code class="scope">user.info.basic</code></h2>
+    <div id="deconnecte">
+      <p class="petit" data-t="compte_explique">Connecte le compte TikTok de l'artiste : seuls son nom affiché et son
+        avatar sont lus, pour vérifier que c'est le bon compte.</p>
+      <button type="button" class="action tiktok" id="connecter" data-t="connecter">Se connecter avec TikTok</button>
+    </div>
+    <div id="connecte" hidden>
+      <div class="compte"><img id="avatar" alt="" referrerpolicy="no-referrer">
+        <div><div class="nom" id="nom"></div>
+          <div class="petit"><span data-t="connecte_a">Connecté à TikTok</span> ·
+            <button type="button" class="lien" id="deconnecter" data-t="deconnecter">Se déconnecter</button></div></div>
+      </div>
+    </div>
+    <p class="erreur" id="err-compte" hidden></p>
+  </section>
+
+  <!-- Vidéo choisie (commune au brouillon et à la publication) -->
+  <section class="carte" id="s-video" aria-disabled="true">
+    <h2 data-t="h_video">2. Vidéo</h2>
+    <div class="grille">
+      <video id="apercu" controls playsinline crossorigin="anonymous" preload="metadata"></video>
+      <div>
+        <label for="video" class="petit" data-t="choisir_video">Vidéo préparée par le studio</label>
+        <select id="video"><option value="" data-t="choisir" disabled selected>Choisir…</option></select>
+        <p class="petit" id="video-info"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. video.upload -->
+  <section class="carte" id="s-brouillon" aria-disabled="true">
+    <h2><span data-t="h_brouillon">3. Envoyer en brouillon</span> <code class="scope">video.upload</code></h2>
+    <p class="petit" data-t="brouillon_explique">La vidéo arrive dans la boîte de réception TikTok du compte (notification) :
+      le titulaire la termine et la publie lui-même dans l'appli TikTok.</p>
+    <button type="button" class="action" id="envoyer-brouillon" data-t="envoyer_brouillon" disabled>Envoyer en brouillon
+      dans la boîte de réception TikTok</button>
+    <ul class="statut" id="statut-brouillon"></ul>
+  </section>
+
+  <!-- 4. video.publish (Direct Post, règles UX de TikTok) -->
+  <section class="carte" id="s-publier" aria-disabled="true">
+    <h2><span data-t="h_publier">4. Publier sur TikTok</span> <code class="scope">video.publish</code></h2>
+    <div class="compte" id="createur"><img id="createur-avatar" alt="" referrerpolicy="no-referrer">
+      <div><div class="petit" data-t="publier_sur">Publication sur le compte</div>
+        <div class="nom" id="createur-nom"></div><div class="petit" id="createur-max"></div></div>
+    </div>
+    <p class="erreur" id="err-createur" hidden></p>
+
+    <fieldset><legend data-t="legende_titre">Légende</legend>
+      <textarea id="titre" maxlength="2200" aria-label="caption"></textarea>
+      <div class="petit"><span id="titre-n">0</span> / 2200</div>
+    </fieldset>
+
+    <fieldset><legend data-t="qui_voit">Qui peut voir cette vidéo</legend>
+      <select id="confidentialite"><option value="" disabled selected data-t="choisir_conf">Choisir…</option></select>
+      <div class="petit" id="conf-note" data-t="conf_sandbox">Sandbox : seule l'option « Moi uniquement » est disponible
+        (application pas encore auditée par TikTok).</div>
+    </fieldset>
+
+    <fieldset><legend data-t="autoriser">Autoriser les utilisateurs à</legend>
+      <div class="choix">
+        <label><input type="checkbox" id="commentaires"> <span data-t="commenter">Commenter</span></label>
+        <label><input type="checkbox" id="duo"> <span data-t="duo">Duo</span></label>
+        <label><input type="checkbox" id="stitch"> <span data-t="stitch">Stitch</span></label>
+      </div>
+      <div class="petit" id="interactions-note"></div>
+    </fieldset>
+
+    <fieldset><legend data-t="divulgation_titre">Divulgation du contenu</legend>
+      <div class="interrupteur"><label for="divulgation" data-t="divulgation">Divulguer le contenu de la vidéo</label>
+        <input type="checkbox" id="divulgation" role="switch"></div>
+      <div class="petit" data-t="divulgation_explique">Active si cette vidéo fait la promotion de biens ou de services en
+        échange de quelque chose de valeur : toi-même, un tiers, ou les deux.</div>
+      <div id="divulgation-options" hidden>
+        <div class="option"><label><input type="checkbox" id="ma-marque"> <b data-t="ma_marque">Ta marque</b></label>
+          <div class="petit" data-t="ma_marque_explique">Tu fais la promotion de toi-même ou de ta propre entreprise.
+            La vidéo sera classée « Brand Organic ».</div></div>
+        <div class="option"><label id="label-contenu-marque"><input type="checkbox" id="contenu-marque">
+          <b data-t="contenu_marque">Contenu de marque</b></label>
+          <div class="petit" data-t="contenu_marque_explique">Tu fais la promotion d'une autre marque ou d'un tiers.
+            La vidéo sera classée « Branded Content ».</div></div>
+        <div class="avertissement" id="divulgation-label" hidden></div>
+        <div class="erreur" id="divulgation-manque" hidden data-t="divulgation_manque">Tu dois indiquer si ton contenu
+          fait ta promotion, celle d'un tiers, ou les deux.</div>
+      </div>
+    </fieldset>
+
+    <fieldset><legend data-t="ia_titre">Contenu généré par l'IA</legend>
+      <label><input type="checkbox" id="ia" checked> <span data-t="ia">Marquer cette vidéo comme générée par l'IA
+        (label TikTok)</span></label>
+      <div class="petit" data-t="ia_note">Toujours coché pour Novalba Studio : musique, voix et images sont créées avec
+        l'intelligence artificielle.</div>
+    </fieldset>
+
+    <p class="consentement" id="consentement"></p>
+    <button type="button" class="action" id="publier" disabled data-t="publier">Publier sur TikTok</button>
+    <span class="petit" id="publier-manque"></span>
+    <ul class="statut" id="statut-publication"></ul>
+  </section>
+</main>
+<footer class="ui"><a href="../index.html">Novalba Studio</a> · <a href="../conditions.html" data-t="conditions">Conditions
+  d'utilisation</a> · <a href="../confidentialite.html" data-t="confidentialite">Confidentialité</a></footer>
+
+<script>
+const PONT = "http://127.0.0.1:47615";
+const MUSIQUE = "https://www.tiktok.com/legal/page/global/music-usage-confirmation/en";
+const MARQUE = "https://www.tiktok.com/legal/page/global/bc-policy/en";
+const T = {
+  fr: {
+    titre: "Novalba Studio – Publisher", badge_sandbox: "Sandbox · privé uniquement",
+    intro: "Outil interne de Novalba Studio : les vidéos préparées par le studio sont envoyées vers le compte TikTok de l'artiste, uniquement après un clic du titulaire du compte.",
+    pont_absent: "Le Publisher local n'est pas lancé sur le PC du studio (lancer_publisher_tiktok.bat). Le secret de l'application et les jetons restent sur ce PC, jamais sur ce site.",
+    h_compte: "1. Compte TikTok", compte_explique: "Connecte le compte TikTok de l'artiste : seuls son nom affiché et son avatar sont lus, pour vérifier que c'est le bon compte.",
+    connecter: "Se connecter avec TikTok", connecte_a: "Connecté à TikTok", deconnecter: "Se déconnecter",
+    h_video: "2. Vidéo", choisir_video: "Vidéo préparée par le studio", choisir: "Choisir…",
+    h_brouillon: "3. Envoyer en brouillon", brouillon_explique: "La vidéo arrive dans la boîte de réception TikTok du compte (notification) : le titulaire la termine et la publie lui-même dans l'appli TikTok.",
+    envoyer_brouillon: "Envoyer en brouillon dans la boîte de réception TikTok",
+    h_publier: "4. Publier sur TikTok", publier_sur: "Publication sur le compte", legende_titre: "Légende",
+    qui_voit: "Qui peut voir cette vidéo", choisir_conf: "Choisir…",
+    conf_sandbox: "Sandbox : seule l'option « Moi uniquement » est disponible (application pas encore auditée par TikTok).",
+    autoriser: "Autoriser les utilisateurs à", commenter: "Commenter", duo: "Duo", stitch: "Stitch",
+    divulgation_titre: "Divulgation du contenu", divulgation: "Divulguer le contenu de la vidéo",
+    divulgation_explique: "Active si cette vidéo fait la promotion de biens ou de services en échange de quelque chose de valeur : toi-même, un tiers, ou les deux.",
+    ma_marque: "Ta marque", ma_marque_explique: "Tu fais la promotion de toi-même ou de ta propre entreprise. La vidéo sera classée « Brand Organic ».",
+    contenu_marque: "Contenu de marque", contenu_marque_explique: "Tu fais la promotion d'une autre marque ou d'un tiers. La vidéo sera classée « Branded Content ».",
+    divulgation_manque: "Tu dois indiquer si ton contenu fait ta promotion, celle d'un tiers, ou les deux.",
+    label_promo: "Ta vidéo portera la mention « Contenu promotionnel ».", label_partenariat: "Ta vidéo portera la mention « Partenariat rémunéré ».",
+    marque_pas_prive: "La visibilité d'un contenu de marque ne peut pas être « Moi uniquement ».",
+    ia_titre: "Contenu généré par l'IA", ia: "Marquer cette vidéo comme générée par l'IA (label TikTok)",
+    ia_note: "Toujours coché pour Novalba Studio : musique, voix et images sont créées avec l'intelligence artificielle.",
+    publier: "Publier sur TikTok", conditions: "Conditions d'utilisation", confidentialite: "Confidentialité",
+    consent_musique: 'En publiant, tu acceptes la <a href="{m}" target="_blank" rel="noopener">Confirmation d\'utilisation de la musique</a> de TikTok.',
+    consent_marque: 'En publiant, tu acceptes la <a href="{b}" target="_blank" rel="noopener">Politique relative au contenu de marque</a> et la <a href="{m}" target="_blank" rel="noopener">Confirmation d\'utilisation de la musique</a> de TikTok.',
+    PUBLIC_TO_EVERYONE: "Tout le monde", MUTUAL_FOLLOW_FRIENDS: "Amis", FOLLOWER_OF_CREATOR: "Abonnés", SELF_ONLY: "Moi uniquement",
+    indispo_sandbox: " (indisponible en Sandbox)", duree_max: "Durée maximale pour ce compte : {s} s",
+    trop_longue: "Vidéo trop longue pour ce compte ({d} s > {s} s).", desactive: "Désactivé dans les réglages TikTok du compte : {x}.",
+    manque_conf: "Choisis qui peut voir la vidéo.", manque_video: "Choisis une vidéo.",
+    envoi: "Envoi de la vidéo à TikTok…", traitement: "Ta vidéo est en cours de traitement : elle peut mettre quelques minutes à apparaître sur ton profil.",
+    PROCESSING_UPLOAD: "TikTok reçoit la vidéo", PROCESSING_DOWNLOAD: "TikTok traite la vidéo",
+    SEND_TO_USER_INBOX: "Brouillon arrivé dans la boîte de réception TikTok : ouvre la notification dans l'appli pour le terminer.",
+    PUBLISH_COMPLETE: "Publiée sur TikTok", FAILED: "Échec", publiee_privee: " (visible par toi uniquement)",
+    erreur: "Erreur", video_info: "{d} s · {mo} Mo · {c}",
+  },
+  en: {
+    titre: "Novalba Studio – Publisher", badge_sandbox: "Sandbox · private only",
+    intro: "Internal tool of Novalba Studio: videos prepared by the studio are sent to the artist's TikTok account, only after a click by the account holder.",
+    pont_absent: "The local Publisher is not running on the studio computer (lancer_publisher_tiktok.bat). The app secret and the tokens stay on that computer, never on this website.",
+    h_compte: "1. TikTok account", compte_explique: "Connect the artist's TikTok account: only the display name and avatar are read, to check it is the right account.",
+    connecter: "Continue with TikTok", connecte_a: "Connected to TikTok", deconnecter: "Log out",
+    h_video: "2. Video", choisir_video: "Video prepared by the studio", choisir: "Select…",
+    h_brouillon: "3. Upload as a draft", brouillon_explique: "The video arrives in the account's TikTok inbox (notification): the account holder finishes and posts it in the TikTok app.",
+    envoyer_brouillon: "Send as a draft to the TikTok inbox",
+    h_publier: "4. Post to TikTok", publier_sur: "Posting to account", legende_titre: "Caption",
+    qui_voit: "Who can view this video", choisir_conf: "Select…",
+    conf_sandbox: "Sandbox: only “Only me” is available (app not yet audited by TikTok).",
+    autoriser: "Allow users to", commenter: "Comment", duo: "Duet", stitch: "Stitch",
+    divulgation_titre: "Content disclosure", divulgation: "Disclose video content",
+    divulgation_explique: "Turn on to disclose that this video promotes goods or services in exchange for something of value. Your video could promote yourself, a third party, or both.",
+    ma_marque: "Your brand", ma_marque_explique: "You are promoting yourself or your own business. This video will be classified as Brand Organic.",
+    contenu_marque: "Branded content", contenu_marque_explique: "You are promoting another brand or a third party. This video will be classified as Branded Content.",
+    divulgation_manque: "You need to indicate if your content promotes yourself, a third party, or both.",
+    label_promo: "Your video will be labeled as “Promotional content”.", label_partenariat: "Your video will be labeled as “Paid partnership”.",
+    marque_pas_prive: "Branded content visibility cannot be set to private.",
+    ia_titre: "AI-generated content", ia: "Label this video as AI-generated (TikTok label)",
+    ia_note: "Always on for Novalba Studio: music, vocals and images are created with artificial intelligence.",
+    publier: "Post to TikTok", conditions: "Terms of Service", confidentialite: "Privacy Policy",
+    consent_musique: 'By posting, you agree to TikTok\'s <a href="{m}" target="_blank" rel="noopener">Music Usage Confirmation</a>.',
+    consent_marque: 'By posting, you agree to TikTok\'s <a href="{b}" target="_blank" rel="noopener">Branded Content Policy</a> and <a href="{m}" target="_blank" rel="noopener">Music Usage Confirmation</a>.',
+    PUBLIC_TO_EVERYONE: "Everyone", MUTUAL_FOLLOW_FRIENDS: "Friends", FOLLOWER_OF_CREATOR: "Followers", SELF_ONLY: "Only me",
+    indispo_sandbox: " (not available in Sandbox)", duree_max: "Maximum duration for this account: {s} s",
+    trop_longue: "Video too long for this account ({d} s > {s} s).", desactive: "Turned off in the account's TikTok settings: {x}.",
+    manque_conf: "Choose who can view the video.", manque_video: "Select a video.",
+    envoi: "Sending the video to TikTok…", traitement: "Your video is being processed. It may take a few minutes to appear on your profile.",
+    PROCESSING_UPLOAD: "TikTok is receiving the video", PROCESSING_DOWNLOAD: "TikTok is processing the video",
+    SEND_TO_USER_INBOX: "Draft delivered to the TikTok inbox: open the notification in the app to finish it.",
+    PUBLISH_COMPLETE: "Posted to TikTok", FAILED: "Failed", publiee_privee: " (visible to you only)",
+    erreur: "Error", video_info: "{d} s · {mo} MB · {c}",
+  },
+};
+let langue = localStorage.getItem("langue") || "fr";
+const $ = (id) => document.getElementById(id);
+const t = (k, v = {}) => (T[langue][k] || k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? "");
+const S = { mode: "sandbox", compte: null, videos: [], createur: null, envoi: false };
+
+async function api(chemin, corps) {
+  let r;
+  try {
+    r = await fetch(PONT + chemin, corps === undefined ? {} :
+      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) });
+  } catch (e) { $("pont-absent").hidden = false; throw e; }
+  const d = await r.json();
+  if (!r.ok) { const e = new Error(d.message || d.erreur); e.code = d.erreur; throw e; }
+  return d;
+}
+
+function traduire() {
+  document.documentElement.lang = langue;
+  document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
+  document.querySelectorAll("[data-langue]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.langue === langue));
+  remplirConfidentialite(); afficherVideo(); afficherCreateur(); majPublication();
+}
+
+function afficherCompte() {
+  const c = S.compte;
+  $("deconnecte").hidden = !!c; $("connecte").hidden = !c;
+  if (c) { $("avatar").src = c.avatar_url || ""; $("nom").textContent = c.display_name; }
+  for (const id of ["s-video", "s-brouillon", "s-publier"]) $(id).setAttribute("aria-disabled", c ? "false" : "true");
+}
+
+function videoChoisie() { return S.videos.find((v) => v.id === $("video").value); }
+
+function afficherVideo() {
+  const v = videoChoisie();
+  $("video-info").textContent = v ? t("video_info", { d: v.duree, mo: v.mo, c: `${v.titre} · ${v.chaine}` }) : "";
+}
+
+function remplirConfidentialite() {
+  const sel = $("confidentialite"), garde = sel.value;
+  sel.querySelectorAll("option[value]:not([value=''])").forEach((o) => o.remove());
+  const options = (S.createur && S.createur.privacy_level_options) || [];
+  for (const n of options) {
+    const o = document.createElement("option");
+    o.value = n;
+    const sandbox = S.mode === "sandbox" && n !== "SELF_ONLY";
+    const marque = n === "SELF_ONLY" && $("divulgation").checked && $("contenu-marque").checked;
+    o.disabled = sandbox || marque;
+    o.textContent = t(n) + (sandbox ? t("indispo_sandbox") : "");
+    if (marque) o.title = t("marque_pas_prive");
+    sel.appendChild(o);
+  }
+  sel.value = options.includes(garde) && !sel.querySelector(`option[value="${garde}"]`).disabled ? garde : "";
+  $("conf-note").hidden = S.mode !== "sandbox";
+}
+
+function afficherCreateur() {
+  const c = S.createur;
+  $("createur").hidden = !c;
+  if (!c) return;
+  $("createur-avatar").src = c.creator_avatar_url || "";
+  $("createur-nom").textContent = `${c.creator_nickname} (@${c.creator_username})`;
+  $("createur-max").textContent = c.max_video_post_duration_sec ? t("duree_max", { s: c.max_video_post_duration_sec }) : "";
+  const off = [];
+  for (const [id, cle, nom] of [["commentaires", "comment_disabled", "commenter"], ["duo", "duet_disabled", "duo"],
+                                ["stitch", "stitch_disabled", "stitch"]]) {
+    $(id).disabled = !!c[cle];
+    if (c[cle]) { $(id).checked = false; off.push(t(nom)); }
+  }
+  $("interactions-note").textContent = off.length ? t("desactive", { x: off.join(", ") }) : "";
+}
+
+function majPublication() {
+  const div = $("divulgation").checked, perso = $("ma-marque").checked, marque = $("contenu-marque").checked;
+  $("divulgation-options").hidden = !div;
+  const prive = $("confidentialite").value === "SELF_ONLY";
+  $("contenu-marque").disabled = prive;
+  $("label-contenu-marque").title = prive ? t("marque_pas_prive") : "";
+  if (prive && marque) $("contenu-marque").checked = false;
+  const lab = $("divulgation-label");
+  lab.hidden = !div || !(perso || marque);
+  lab.textContent = marque ? t("label_partenariat") : t("label_promo");
+  $("divulgation-manque").hidden = !div || perso || marque;
+  $("consentement").innerHTML = t(div && marque ? "consent_marque" : "consent_musique", { m: MUSIQUE, b: MARQUE });
+  const v = videoChoisie(), c = S.createur;
+  let manque = "";
+  if (!v) manque = t("manque_video");
+  else if (c && c.max_video_post_duration_sec && v.duree > c.max_video_post_duration_sec)
+    manque = t("trop_longue", { d: v.duree, s: c.max_video_post_duration_sec });
+  else if (!$("confidentialite").value) manque = t("manque_conf");
+  else if (div && !perso && !marque) manque = t("divulgation_manque");
+  $("publier").disabled = !!manque || !c || S.envoi;
+  $("publier-manque").textContent = manque;
+  $("envoyer-brouillon").disabled = !v || S.envoi;
+  $("titre-n").textContent = $("titre").value.length;
+}
+
+function ligne(liste, texte, classe) {
+  const li = document.createElement("li");
+  li.textContent = texte; if (classe) li.className = classe;
+  $(liste).appendChild(li); return li;
+}
+
+async function suivre(liste, publishId, prive) {
+  let dernier = "";
+  for (let i = 0; i < 120; i++) {
+    let st;
+    try { st = (await api(`/api/statut?publish_id=${encodeURIComponent(publishId)}`)).statut; }
+    catch (e) { ligne(liste, `${t("erreur")} : ${e.message}`, "erreur"); return; }
+    if (st.status !== dernier) {
+      dernier = st.status;
+      const fin = ["PUBLISH_COMPLETE", "SEND_TO_USER_INBOX", "FAILED"].includes(st.status);
+      ligne(liste, t(st.status) + (st.status === "PUBLISH_COMPLETE" && prive ? t("publiee_privee") : "")
+        + (st.fail_reason ? ` : ${st.fail_reason}` : ""), st.status === "FAILED" ? "erreur" : fin ? "ok" : "");
+      if (fin) return;
+    }
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+}
+
+async function chargerCreateur() {
+  $("err-createur").hidden = true;
+  try { S.createur = (await api("/api/createur")).createur; }
+  catch (e) { S.createur = null; $("err-createur").textContent = `${t("erreur")} : ${e.message}`; $("err-createur").hidden = false; }
+  remplirConfidentialite(); afficherCreateur(); majPublication();
+}
+
+async function demarrer() {
+  try {
+    const e = await api("/api/etat");
+    S.mode = e.mode; S.compte = e.compte;
+    $("mode").hidden = S.mode !== "sandbox";
+  } catch (e) {
+    if (e.code) { $("err-compte").textContent = `${t("erreur")} : ${e.message}`; $("err-compte").hidden = false; }
+    return;
+  }
+  afficherCompte();
+  if (!S.compte) return;
+  const vs = (await api("/api/videos")).videos;
+  S.videos = vs;
+  const sel = $("video");
+  for (const v of vs) {
+    const o = document.createElement("option");
+    o.value = v.id; o.textContent = `${v.titre} – ${v.nom.replace(/^.*? - /, "")}`; sel.appendChild(o);
+  }
+  await chargerCreateur();
+}
+
+document.querySelectorAll("[data-langue]").forEach((b) => b.addEventListener("click", () => {
+  langue = b.dataset.langue; localStorage.setItem("langue", langue); traduire();
+}));
+$("connecter").addEventListener("click", async () => { location.href = (await api("/api/connexion")).url; });
+$("deconnecter").addEventListener("click", async () => { await api("/api/deconnexion", {}); location.reload(); });
+$("video").addEventListener("change", () => {
+  const v = videoChoisie();
+  $("apercu").src = v ? `${PONT}/api/video?id=${v.id}` : "";
+  if (v && !$("titre").dataset.modifie) $("titre").value = v.legende || "";
+  afficherVideo(); majPublication();
+});
+$("titre").addEventListener("input", () => { $("titre").dataset.modifie = "1"; majPublication(); });
+for (const id of ["confidentialite", "commentaires", "duo", "stitch", "divulgation", "ma-marque", "contenu-marque", "ia"])
+  $(id).addEventListener("change", () => { majPublication(); remplirConfidentialite(); majPublication(); });
+
+$("envoyer-brouillon").addEventListener("click", async () => {
+  const v = videoChoisie(); if (!v) return;
+  S.envoi = true; majPublication(); $("statut-brouillon").innerHTML = "";
+  ligne("statut-brouillon", t("envoi"));
+  try { const r = await api("/api/brouillon", { video: v.id }); await suivre("statut-brouillon", r.publish_id, false); }
+  catch (e) { ligne("statut-brouillon", `${t("erreur")} : ${e.message}`, "erreur"); }
+  S.envoi = false; majPublication();
+});
+
+$("publier").addEventListener("click", async () => {
+  const v = videoChoisie(); if (!v) return;
+  S.envoi = true; majPublication(); $("statut-publication").innerHTML = "";
+  ligne("statut-publication", t("envoi"));
+  const div = $("divulgation").checked;
+  const choix = { video: v.id, title: $("titre").value, privacy_level: $("confidentialite").value,
+    autoriser_commentaires: $("commentaires").checked, autoriser_duo: $("duo").checked,
+    autoriser_stitch: $("stitch").checked, divulgation: div,
+    brand_organic_toggle: div && $("ma-marque").checked, brand_content_toggle: div && $("contenu-marque").checked,
+    is_aigc: $("ia").checked, consentement: true };
+  try {
+    const r = await api("/api/publier", choix);
+    ligne("statut-publication", t("traitement"));
+    await suivre("statut-publication", r.publish_id, r.privacy_level === "SELF_ONLY");
+  } catch (e) { ligne("statut-publication", `${t("erreur")} : ${e.message}`, "erreur"); }
+  S.envoi = false; majPublication();
+});
+
+traduire();
+demarrer();
+</script>
+</body>
+</html>

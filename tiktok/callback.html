@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Connexion TikTok – Novalba Studio</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .boite { border: 1px solid #e4e0d6; border-radius: 12px; padding: 20px 24px; background: #fff; }
+    .erreur { color: #a3261b; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Novalba Studio – Publisher</h1>
+    <div class="boite">
+      <p id="msg">Connexion à TikTok en cours… / Connecting to TikTok…</p>
+      <p><a href="../studio/">← Novalba Studio – Publisher</a></p>
+    </div>
+  </main>
+  <script>
+  // Retour de « Se connecter avec TikTok » : le code est remis au Publisher local de Novalba Studio (sur le PC du
+  // studio), qui l'échange avec le secret de l'application. Aucun secret ni jeton n'est dans cette page.
+  (async () => {
+    const PONT = "http://127.0.0.1:47615";
+    const msg = document.getElementById("msg");
+    const p = new URLSearchParams(location.search);
+    const corps = { code: p.get("code"), state: p.get("state"),
+                    error: p.get("error"), error_description: p.get("error_description") };
+    history.replaceState(null, "", location.pathname);        // le code ne reste pas dans l'adresse
+    try {
+      const r = await fetch(PONT + "/api/callback", { method: "POST", headers: { "Content-Type": "application/json" },
+                                                     body: JSON.stringify(corps) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.message || d.erreur);
+      msg.textContent = "Compte connecté. / Account connected.";
+      location.replace("../studio/");
+    } catch (e) {
+      msg.className = "erreur";
+      msg.textContent = (e instanceof TypeError)
+        ? "Le Publisher local n'est pas lancé sur le PC du studio. / The local Publisher is not running."
+        : "Connexion impossible / Sign-in failed : " + e.message;
+    }
+  })();
+  </script>
+</body>
+</html>
